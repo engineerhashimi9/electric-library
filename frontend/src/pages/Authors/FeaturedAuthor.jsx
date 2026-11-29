@@ -91,7 +91,6 @@ export default function FeaturedAuthor({ author, following, onToggleFollow }) {
           <a
             href="#explore"
             className="btn btn-outline btn-sm"
-            style={{ color: "#FFFFFF", borderColor: "rgba(255,255,255,0.3)" }}
           >
             <span>{t("authors.featured.explore")}</span>
             <ArrowRight size={14} className="rtl-rotate-180" />

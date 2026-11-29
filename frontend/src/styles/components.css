@@ -58,6 +58,7 @@
 
 .btn-primary:hover {
   background-color: var(--primary);
+  color: var(--text-inverse);
   box-shadow: var(--shadow-md);
 }
 
@@ -69,7 +70,8 @@
 }
 
 .btn-secondary:hover {
-  background-color: var(--border-color);
+  background-color: var(--primary-light);
+  color: var(--text-inverse);
   border-color: var(--primary-light);
 }
 
@@ -81,8 +83,9 @@
 }
 
 .btn-outline:hover {
-  border-color: var(--primary-light);
   background-color: var(--bg-secondary);
+  color: var(--primary);
+  border-color: var(--primary-light);
 }
 
 .btn-ghost {
@@ -92,6 +95,7 @@
 
 .btn-ghost:hover {
   background-color: var(--bg-secondary);
+  color: var(--primary);
 }
 
 .btn-dark {
@@ -101,7 +105,27 @@
 }
 
 .btn-dark:hover {
-  background-color: var(--bg-dark-accent);
+  background-color: var(--primary-light);
+  color: var(--text-inverse);
+  border-color: var(--primary-light);
+}
+
+/* Buttons placed inside dark teal banners (.card-dark) */
+.card-dark .btn-primary:hover {
+  background-color: var(--text-inverse);
+  color: var(--primary);
+}
+
+.card-dark .btn-outline {
+  background-color: transparent;
+  color: var(--text-inverse);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.card-dark .btn-outline:hover {
+  background-color: var(--text-inverse);
+  color: var(--primary);
+  border-color: var(--text-inverse);
 }
 
 /* ==========================================================================

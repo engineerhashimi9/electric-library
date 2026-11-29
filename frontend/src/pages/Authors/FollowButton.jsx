@@ -21,7 +21,7 @@ export default function FollowButton({ following, onToggle, variant = "default",
     >
       {following ? (
         <>
-          <Check size={14} style={{ color: "var(--primary-light)" }} aria-hidden="true" />
+          <Check size={14} aria-hidden="true" />
           <span>{t("authors.followBtn.following")}</span>
         </>
       ) : (

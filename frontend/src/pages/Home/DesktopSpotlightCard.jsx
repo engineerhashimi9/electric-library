@@ -8,11 +8,16 @@ import axios from "axios";
 import { useContext } from "react";
 import { GlobalContext } from "@/context/language_context";
 export default function DesktopSpotlightCard({ book }) {
+
+
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [apiBook, setApiBook] = useState(null);
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { currentLanguage } = useContext(GlobalContext);
+
+
+
   useEffect(() => {
     axios
       .get(`http://127.0.0.1:8000/api/v1/${currentLanguage}/books/get_best_book/`)
@@ -30,17 +35,22 @@ export default function DesktopSpotlightCard({ book }) {
   if (!book) return null;
 
   const currentBook = apiBook || book;
+
   const bookId = currentBook.id || "meditations";
+  
   const title = getLocalized(currentBook.title, lang);
+  
   const authorName =
     typeof currentBook.author === "object" && currentBook.author !== null
       ? currentBook.author.name
         ? `${currentBook.author.name} ${currentBook.author.last_name || ""}`.trim()
         : getLocalized(currentBook.author, lang)
       : String(currentBook.author || "");
+
   const coverImg = currentBook.cover_image_url || book.cover || book.img;
   const score = currentBook.score || currentBook.rating || 4.9;
   const downloads = currentBook.downloads || 1420;
+
   const description = currentBook.description
     ? getLocalized(currentBook.description, lang)
     : t(
@@ -48,7 +58,11 @@ export default function DesktopSpotlightCard({ book }) {
         "A foundational examination of classical thought.",
       );
 
+
+
   const isFav = isFavorite(bookId);
+
+
 
   return (
     <article aria-label={t("home.spotlight.badge")} className="spotlight-card">
@@ -105,7 +119,7 @@ export default function DesktopSpotlightCard({ book }) {
       <div className="spotlight-actions">
         <Link
           to={`/book/${bookId}`}
-          className="btn btn-primary btn-md flex-1"
+          className="btn btn-primary btn-md flex-1 "
           style={{ gap: "0.5rem" }}
         >
           <Info size={16} aria-hidden="true" />

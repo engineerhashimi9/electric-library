@@ -8,14 +8,14 @@
 .home-main {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
-  padding-top: 1.5rem;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
 }
 
 @media (min-width: 768px) {
   .home-main {
-    gap: 3.5rem;
-    padding-top: 2rem;
+    gap: 4.75rem;
+    padding-top: 3.5rem;
   }
 }
 
@@ -25,7 +25,7 @@
   grid-template-columns: 1fr;
   gap: 2rem;
   align-items: center;
-  background: linear-gradient(135deg, #E6F4F3 0%, #F4FAFA 60%, #E0F2F1 100%);
+  background: linear-gradient(135deg, #e6f4f3 0%, #f4fafa 60%, #e0f2f1 100%);
   padding: 2.25rem;
   border-radius: var(--radius-3xl);
   border: 1px solid var(--border-color);
@@ -43,7 +43,7 @@
 
 @media (min-width: 1024px) {
   .hero-spotlight-banner {
-    padding: 3rem;
+    padding: 2rem;
     gap: 2.5rem;
   }
 }
@@ -152,8 +152,8 @@
 }
 
 .spotlight-cover-img {
-  width: 6.5rem;
-  height: 9.5rem;
+  width: 8rem;
+  height: 12.5rem;
   object-fit: cover;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-book);
@@ -175,7 +175,7 @@
 
 .spotlight-category-tag {
   font-size: 0.7rem;
-  color: #9EEFE8;
+  color: #9eefe8;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -194,7 +194,7 @@
 }
 
 .spotlight-book-title:hover {
-  color: #9EEFE8;
+  color: #9eefe8;
 }
 
 .spotlight-author-text {
@@ -219,6 +219,12 @@
   align-items: center;
   gap: 0.75rem;
   padding-top: 0.25rem;
+}
+
+.spotlight-card .btn-primary:hover,
+.mobile-spotlight-card .btn-primary:hover {
+  background-color: var(--text-inverse);
+  color: var(--primary);
 }
 
 /* Mobile Spotlight & Greeting */
@@ -280,7 +286,7 @@
 @media (min-width: 1024px) {
   .books-grid {
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.75rem;
+    gap: 2rem;
   }
 }
 
@@ -304,7 +310,7 @@
 
 .book-cover-wrapper {
   position: relative;
-  aspect-ratio: 3 / 4;
+  height: 185px;
   overflow: hidden;
   background-color: var(--bg-secondary);
 }
@@ -327,14 +333,24 @@
   bottom: 0;
   left: 0;
   width: 8px;
-  background: linear-gradient(to right, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 40%, transparent 100%);
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.1) 40%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
 [dir="rtl"] .book-spine-depth {
   left: auto;
   right: 0;
-  background: linear-gradient(to left, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 40%, transparent 100%);
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.1) 40%,
+    transparent 100%
+  );
 }
 
 .book-tag-pill {
@@ -342,7 +358,7 @@
   top: 0.75rem;
   left: 0.75rem;
   background: rgba(14, 103, 96, 0.9);
-  color: #9EEFE8;
+  color: #9eefe8;
   font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -392,11 +408,11 @@
 }
 
 .book-content-body {
-  padding: 1.15rem;
+  padding: 0.75rem 0.9rem;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .book-card-genre {
@@ -501,8 +517,8 @@
 }
 
 .theme-card-box:hover .theme-icon-circle {
-  background-color: var(--primary);
-  color: var(--text-inverse);
+  /* background-color: var(--primary); */
+  /* color: var(--text-inverse); */
 }
 
 .theme-name {
@@ -640,7 +656,7 @@
    EXPLORE PAGE
    ========================================================================== */
 .catalog-hero-box {
-  background: linear-gradient(135deg, #E6F4F3 0%, #F4FAFA 100%);
+  background: linear-gradient(135deg, #e6f4f3 0%, #f4fafa 100%);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-2xl);
   padding: 2rem 1.5rem;
@@ -832,7 +848,6 @@
 .active-filter-chip:hover {
   background-color: var(--border-color);
 }
-
 
 /* Book List Row (Alternative to Grid View) */
 .book-list-item-box {
