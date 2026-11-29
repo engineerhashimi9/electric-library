@@ -4,16 +4,20 @@ from django.db.models import Model
 User = get_user_model()
 
 
-
-
 # En section
 class Author(models.Model):
     id = models.AutoField(primary_key=True)
+    profile_image = models.ImageField(
+        upload_to="authors/profile/%Y/%m/", null=True)
+
     name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     job = models.CharField(max_length=200, default="")
     description = models.TextField(blank=True, null=True)
+    country = models.CharField(max_length=250,default="Unknown")
+    writing_style = models.CharField(max_length=250,default="Unknown")
+
     def __str__(self):
         return f'{self.name}-{self.last_name}'
 
@@ -28,7 +32,6 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
-
 
 
 class Book(models.Model):
@@ -47,8 +50,10 @@ class Book(models.Model):
     downloads = models.IntegerField(default=0)
     pages = models.IntegerField()
     description = models.TextField(blank=True, null=True)
+
     def __str__(self):
         return self.title
+
 
 class UserBook(models.Model):
     id = models.AutoField(primary_key=True)
@@ -58,30 +63,42 @@ class UserBook(models.Model):
     is_favorite = models.BooleanField(default=False)
 
 # global section
+
+
 class Review(models.Model):
     id = models.AutoField(primary_key=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     book = models.ForeignKey(Book, on_delete=models.CASCADE)
     review = models.TextField()
     likes = models.IntegerField(default=0)
-    
-# Fa section  
+
+# Fa section
+
+
 class CategoryFa(models.Model):
     id = models.AutoField(primary_key=True, unique=True)
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
+
     def __str__(self):
         return self.name
+
 
 class AuthorFa(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
+    profile_image = models.ImageField(
+        upload_to="authors/profile/%Y/%m/", null=True)
     last_name = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     job = models.CharField(max_length=200, default="")
     description = models.TextField(blank=True, null=True)
+    writing_style = models.CharField(max_length=250,default="ناشناس")
+    country=models.CharField( max_length=250,default="ناشناس")
+
     def __str__(self):
         return self.name
+
 
 class BookFa(models.Model):
     id = models.AutoField(primary_key=True)
@@ -99,8 +116,10 @@ class BookFa(models.Model):
     downloads = models.IntegerField(default=0)
     pages = models.IntegerField()
     description = models.TextField(blank=True, null=True)
+
     def __str__(self):
         return self.title
+
 
 class UserBookFa(models.Model):
     id = models.AutoField(primary_key=True)
