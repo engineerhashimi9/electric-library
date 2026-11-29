@@ -10,14 +10,17 @@ import LiteraryLoader from "./components/common/LiteraryLoader";
 import Toast from "./components/ui/Toast";
 
 // Route-level code splitting for optimized bundle performance
-const HomePage = lazy(() => import("./pages/Home/HomePage"));
-const ExploreLibrary = lazy(() => import("./pages/Explore/ExploreLibrary"));
-const Favorites = lazy(() => import("./pages/Favorites/Favorites"));
-const Authors = lazy(() => import("./pages/Authors/Authors"));
-const BookDetail = lazy(() => import("./pages/BookDetail/BookDetail"));
+const HomePage = lazy(() => import("./pages/Home/HomePage.jsx"));
+const ExploreLibrary = lazy(() => import("./pages/Explore/ExploreLibrary.jsx"));
+const Favorites = lazy(() => import("./pages/Favorites/Favorites.jsx"));
+const Authors = lazy(() => import("./pages/Authors/Authors.jsx"));
+const BookDetail = lazy(() => import("./pages/BookDetail/BookDetail.jsx"));
+
 const SignInForm = lazy(() =>
   import("./features/auth/SignInForm").then((m) => ({ default: m.SignInForm }))
 );
+
+
 const SignUpForm = lazy(() =>
   import("./features/auth/SignUpForm").then((m) => ({ default: m.SignUpForm }))
 );

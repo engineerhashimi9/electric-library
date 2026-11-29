@@ -13,7 +13,11 @@ export default function BookCard({ book }) {
   const [isExcerptOpen, setIsExcerptOpen] = useState(false);
 
   const title = getLocalized(book.title, lang);
-  const author = getLocalized(book.author, lang);
+  const author =
+    book.author && typeof book.author === "object" && "name" in book.author
+      ? [book.author.name, book.author.last_name].filter(Boolean).join(" ")
+      : getLocalized(book.author, lang);
+
   const tag = getLocalized(book.tag, lang);
   const bookId = book.id || "meditations";
   const favoriteActive = isFavorite(bookId);
@@ -28,9 +32,12 @@ export default function BookCard({ book }) {
 
       <article className="book-card-container">
         <div className="book-cover-wrapper">
-          <Link to={`/book/${bookId}`} aria-label={`${title} ${t("bookCard.detail")}`}>
+          <Link
+            to={`/book/${bookId}`}
+            aria-label={`${title} ${t("bookCard.detail")}`}
+          >
             <img
-              src={book.img || book.cover}
+              src={book.cover_image_url || book.img || book.cover}
               alt={title}
               loading="lazy"
               className="book-cover-image"
@@ -44,7 +51,11 @@ export default function BookCard({ book }) {
           <button
             type="button"
             onClick={() => toggleFavorite(book)}
-            aria-label={favoriteActive ? `Remove ${title} from favorites` : `Add ${title} to favorites`}
+            aria-label={
+              favoriteActive
+                ? `Remove ${title} from favorites`
+                : `Add ${title} to favorites`
+            }
             aria-pressed={favoriteActive}
             className={`book-fav-btn ${favoriteActive ? "favorited" : ""}`}
             title={favoriteActive ? "Remove from shelf" : "Add to shelf"}
@@ -53,17 +64,27 @@ export default function BookCard({ book }) {
               size={16}
               style={{
                 fill: favoriteActive ? "var(--primary-light)" : "none",
-                color: favoriteActive ? "var(--primary-light)" : "var(--text-secondary)",
+                color: favoriteActive
+                  ? "var(--primary-light)"
+                  : "var(--text-secondary)",
               }}
             />
           </button>
         </div>
 
         <div className="book-content-body">
-          <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+          <div
+            style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}
+          >
             <Star size={13} className="star-filled" aria-hidden="true" />
-            <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--text-primary)" }}>
-              {book.rating}
+            <span
+              style={{
+                fontSize: "0.78rem",
+                fontWeight: 800,
+                color: "var(--text-primary)",
+              }}
+            >
+              {book.score ?? book.rating}{" "}
             </span>
           </div>
 

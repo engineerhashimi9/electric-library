@@ -170,7 +170,7 @@ class BookViewsetFa(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def get_best_20_books(self, request):
         books = BookFa.objects.all().order_by("-downloads")[:20]
-        serializer = self.serializer_class(books, many=True)
+        serializer = self.serializer_class(books, many=True, context={'request': request})
         return Response(serializer.data, status=200)
 
     @action(detail=False, methods=['get'])

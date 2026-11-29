@@ -13,7 +13,19 @@ export default function BookCard({ book, onRemove, onDownload }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
 
-  const { id, title, author, format, rating, votes, badge, note, status, meta, cover } = book;
+  const {
+    id,
+    title,
+    author,
+    format,
+    rating,
+    votes,
+    badge,
+    note,
+    status,
+    meta,
+    cover,
+  } = book;
 
   const locTitle = getLocalized(title, lang);
   const locAuthor = getLocalized(author, lang);
@@ -25,17 +37,20 @@ export default function BookCard({ book, onRemove, onDownload }) {
   return (
     <article className="book-card-container">
       {/* Cover */}
-      <div className="book-cover-wrapper" style={{ height: "240px" }}>
-        <Link to={bookDetailUrl} style={{ display: "block", width: "100%", height: "100%" }}>
-          <BookCover cover={cover} title={locTitle} className="book-cover-image" />
+      <div className="book-cover-wrapper">
+        <Link
+          to={bookDetailUrl}
+          style={{ display: "block", width: "100%", height: "100%" }}
+        >
+          <BookCover
+            cover={cover}
+            title={locTitle}
+            className="book-cover-image"
+          />
           <div className="book-spine-depth" />
         </Link>
 
         {/* Format badge */}
-        <span className="book-tag-pill">
-          {/AUDIO/.test(locFormat) && <Headphones size={12} style={{ marginRight: "3px" }} />}
-          <span>{locFormat}</span>
-        </span>
 
         <button
           type="button"
@@ -44,23 +59,43 @@ export default function BookCard({ book, onRemove, onDownload }) {
           title="Remove from favorites"
           className="book-fav-btn favorited"
         >
-          <Heart size={16} style={{ fill: "var(--primary-light)", color: "var(--primary-light)" }} />
+          <Heart
+            size={16}
+            style={{
+              fill: "var(--primary-light)",
+              color: "var(--primary-light)",
+            }}
+          />
         </button>
       </div>
 
       {/* Body */}
       <div className="book-content-body">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.5rem",
+          }}
+        >
+          <div
+            style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}
+          >
             <Star size={13} className="star-filled" aria-hidden="true" />
-            <span style={{ fontSize: "0.8rem", fontWeight: 800, color: "var(--text-primary)" }}>
+            <span
+              style={{
+                fontSize: "0.8rem",
+                fontWeight: 800,
+                color: "var(--text-primary)",
+              }}
+            >
               {rating}
             </span>
             <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
               ({formatVotes(votes)})
             </span>
           </div>
-          {locBadge && <span className="badge badge-sage">{locBadge}</span>}
         </div>
 
         <Link to={bookDetailUrl}>
@@ -68,25 +103,14 @@ export default function BookCard({ book, onRemove, onDownload }) {
         </Link>
         <p className="book-card-author">{locAuthor}</p>
 
-        {locNote && (
-          <p
-            className="line-clamp-2"
-            style={{
-              fontSize: "0.75rem",
-              fontStyle: "italic",
-              color: "var(--text-secondary)",
-              backgroundColor: "var(--bg-secondary)",
-              padding: "0.45rem 0.65rem",
-              borderRadius: "var(--radius-sm)",
-              margin: "0.25rem 0",
-            }}
-          >
-            "{locNote}"
-          </p>
-        )}
-
-        <div className="book-card-footer" style={{ flexDirection: "column", alignItems: "stretch", gap: "0.5rem" }}>
-          <StatusLine status={status} meta={meta} />
+        <div
+          className="book-card-footer"
+          style={{
+            flexDirection: "column",
+            alignItems: "stretch",
+            gap: "0.5rem",
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Link
               to={bookDetailUrl}
