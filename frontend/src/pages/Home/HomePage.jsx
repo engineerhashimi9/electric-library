@@ -53,7 +53,7 @@ export const HomePage = () => {
       .get(`${API_URL}/api/v1/${langPrefix}/authors/`)
       .then((response) => {
         if (Array.isArray(response.data) && response.data.length > 0) {
-          setAuthorList(response.data.slice(0, 3));
+          setAuthorList(response.data.slice(0, 4));
         }
       })
       .catch((error) => {
@@ -77,4 +77,3 @@ export const HomePage = () => {
 };
 
 export default HomePage;
-  

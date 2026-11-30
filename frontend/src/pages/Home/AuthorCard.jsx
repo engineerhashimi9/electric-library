@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { getLocalized } from "@/utils/langHelper";
+import { API_URL } from "@/api/auth/login";
 
 export default function AuthorCard({ author }) {
   const { t, i18n } = useTranslation();
@@ -15,8 +16,17 @@ export default function AuthorCard({ author }) {
   const title = author.job || getLocalized(author.title, lang);
 
   const description = getLocalized(author.description, lang);
-  
+
   const works = author.works ? getLocalized(author.works, lang) : "";
+
+  const rawImg = author.profile_image_url || author.profile_image || author.image;
+  const avatarSrc = rawImg
+    ? rawImg.startsWith("http") || rawImg.startsWith("/")
+      ? rawImg.startsWith("/books/")
+        ? `${API_URL}${rawImg}`
+        : rawImg
+      : `/${rawImg}`
+    : "/virginia-woolf.png";
 
   return (
     <article className="author-card-box">
@@ -27,10 +37,12 @@ export default function AuthorCard({ author }) {
           alignItems: "center",
           textAlign: "center",
           gap: "0.75rem",
+          minWidth: 0,
+          width: "100%",
         }}
       >
         <img
-          src={author.image || "./virginia-woolf.png"}
+          src={avatarSrc}
           alt={name}
           className="author-avatar-img"
           style={{ width: "72px", height: "72px" }}
