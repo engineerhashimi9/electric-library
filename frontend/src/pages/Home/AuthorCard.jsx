@@ -8,23 +8,49 @@ export default function AuthorCard({ author }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
 
-  const name = getLocalized(author.name, lang);
-  const title = getLocalized(author.title, lang);
+  const name = author.last_name
+    ? `${author.name} ${author.last_name}`
+    : getLocalized(author.name, lang);
+
+  const title = author.job || getLocalized(author.title, lang);
+
   const description = getLocalized(author.description, lang);
-  const works = getLocalized(author.works, lang);
+  
+  const works = author.works ? getLocalized(author.works, lang) : "";
 
   return (
     <article className="author-card-box">
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "0.75rem" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          textAlign: "center",
+          gap: "0.75rem",
+        }}
+      >
         <img
-          src={author.image}
+          src={author.image || "./virginia-woolf.png"}
           alt={name}
           className="author-avatar-img"
           style={{ width: "72px", height: "72px" }}
         />
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem", width: "100%" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.25rem",
+            width: "100%",
+          }}
+        >
           <h3 className="author-name-title">{name}</h3>
-          <p style={{ fontSize: "0.78rem", color: "var(--primary-light)", fontWeight: 700 }}>
+          <p
+            style={{
+              fontSize: "0.78rem",
+              color: "var(--primary-light)",
+              fontWeight: 700,
+            }}
+          >
             {title}
           </p>
         </div>
@@ -45,13 +71,23 @@ export default function AuthorCard({ author }) {
           width: "100%",
         }}
       >
-        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>
+        <span
+          style={{
+            fontSize: "0.75rem",
+            color: "var(--text-muted)",
+            fontWeight: 600,
+          }}
+        >
           {works}
         </span>
         <Link
           to="/author"
           className="d-flex items-center gap-1"
-          style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--primary)" }}
+          style={{
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            color: "var(--primary)",
+          }}
         >
           <span>{t("authors.featured.explore")}</span>
           <ArrowRight size={13} className="rtl-rotate-180" />
