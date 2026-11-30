@@ -14,6 +14,10 @@ import { ViewToggle } from "./ViewToggle";
 import BookExcerptModal from "@/components/common/BookExcerptModal";
 import { CheckCircle2 } from "lucide-react";
 
+import axios from "axios";
+import { API_URL } from "@/api/auth/login";
+
+
 function useDesktopLayout() {
   const [desktop, setDesktop] = useState(() =>
     typeof window !== "undefined"
