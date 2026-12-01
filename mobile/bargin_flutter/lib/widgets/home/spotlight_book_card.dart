@@ -71,38 +71,47 @@ class SpotlightBookCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: BarginColors.bgDarkAccent.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: BarginColors.primaryLight.withValues(alpha: 0.45),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4.5,
                           ),
-                        ),
-                        child: Text(
-                          strings.spotlightBadge,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.7,
-                            color: BarginColors.mintGlow,
+                          decoration: BoxDecoration(
+                            color: BarginColors.bgDarkAccent
+                                .withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: BarginColors.primaryLight
+                                  .withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: Text(
+                            strings.spotlightBadge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                              color: BarginColors.mintGlow,
+                            ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
+                          horizontal: 9,
+                          vertical: 4.5,
                         ),
                         decoration: BoxDecoration(
-                          color: BarginColors.bgDarkSurface.withValues(alpha: 0.85),
+                          color:
+                              BarginColors.bgDarkSurface.withValues(alpha: 0.85),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: BarginColors.primaryLight.withValues(alpha: 0.30),
+                            color:
+                                BarginColors.primaryLight.withValues(alpha: 0.30),
                           ),
                         ),
                         child: Row(
@@ -110,14 +119,14 @@ class SpotlightBookCard extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.star_rounded,
-                              size: 15,
+                              size: 14,
                               color: BarginColors.accentGold,
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 3),
                             Text(
                               book.rating,
                               style: const TextStyle(
-                                fontSize: 12.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                               ),
@@ -126,7 +135,7 @@ class SpotlightBookCard extends StatelessWidget {
                             Text(
                               '(${book.reviews})',
                               style: const TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 11,
                                 color: BarginColors.textInverseMuted,
                               ),
                             ),

@@ -42,28 +42,34 @@ class BarginAppBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Row(
             children: [
-              BarginBrandLogo(size: 34, label: strings.brand),
-              const Spacer(),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: BarginBrandLogo(size: 30, label: strings.brand),
+                ),
+              ),
+              const SizedBox(width: 8),
               // Language switcher pill (🌐 دری / EN)
               _HeaderOutlinedButton(
                 onTap: onToggleLanguage,
                 tooltip: 'Switch language',
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
                       Icons.language_rounded,
-                      size: 15,
+                      size: 14,
                       color: BarginColors.primary,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       strings.switchLangLabel,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: BarginColors.textPrimary,
                       ),
@@ -71,19 +77,19 @@ class BarginAppBar extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 5),
               // Quick search icon button
               _HeaderOutlinedButton(
                 onTap: onOpenSearch,
                 tooltip: strings.navExplore,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(6.5),
                 child: const Icon(
                   Icons.search_rounded,
-                  size: 17,
+                  size: 16,
                   color: BarginColors.textPrimary,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 5),
               // Favorites icon button with live count badge
               Stack(
                 clipBehavior: Clip.none,
@@ -91,10 +97,10 @@ class BarginAppBar extends StatelessWidget {
                   _HeaderOutlinedButton(
                     onTap: onOpenFavorites,
                     tooltip: strings.navFavorites,
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(6.5),
                     child: const Icon(
                       Icons.favorite_border_rounded,
-                      size: 17,
+                      size: 16,
                       color: BarginColors.textPrimary,
                     ),
                   ),
@@ -105,7 +111,7 @@ class BarginAppBar extends StatelessWidget {
                       end: -4,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
+                          horizontal: 4.5,
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
@@ -117,7 +123,7 @@ class BarginAppBar extends StatelessWidget {
                           favoritesCount > 99 ? '99+' : '$favoritesCount',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 9.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.w800,
                             height: 1.1,
                           ),
@@ -126,7 +132,7 @@ class BarginAppBar extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               // Sign In button / Patron chip
               Material(
                 color: isSignedIn
@@ -138,8 +144,8 @@ class BarginAppBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                      horizontal: 10,
+                      vertical: 7,
                     ),
                     decoration: isSignedIn
                         ? BoxDecoration(
@@ -150,7 +156,7 @@ class BarginAppBar extends StatelessWidget {
                     child: Text(
                       isSignedIn ? 'Clara' : strings.signIn,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: isSignedIn ? BarginColors.primary : Colors.white,
                       ),

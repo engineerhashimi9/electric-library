@@ -1,121 +1,336 @@
 import 'package:flutter/material.dart';
+import 'l10n/bargin_strings.dart';
+import 'models/library_models.dart';
+import 'pages/home_page.dart';
+import 'theme/bargin_theme.dart';
+import 'widgets/bargin_bottom_nav.dart';
+import 'widgets/home/home_sheets.dart';
+import 'widgets/home/bargin_app_bar.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const BarginApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class BarginApp extends StatefulWidget {
+  const BarginApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<BarginApp> createState() => _BarginAppState();
+}
+
+class _BarginAppState extends State<BarginApp> {
+  bool _isFa = false;
+  int _tabIndex = 0;
+  bool _isSignedIn = false;
+
+  // Base shelf count + currently toggled featured items = 16 initially (matches PDF badge).
+  static const int _archivedShelfCount = 15;
+  final Set<String> _favoriteIds = {'meditations'};
+
+  void _toggleLanguage() {
+    setState(() => _isFa = !_isFa);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final strings = BarginStrings(isFa: _isFa);
+
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+      title: strings.brand,
+      debugShowCheckedModeBanner: false,
+      theme: BarginTheme.light(isRtl: _isFa),
+      builder: (context, child) {
+        return Directionality(
+          textDirection: _isFa ? TextDirection.rtl : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: _BarginShell(
+        strings: strings,
+        tabIndex: _tabIndex,
+        isSignedIn: _isSignedIn,
+        favoriteIds: _favoriteIds,
+        favoritesBadgeCount: _archivedShelfCount + _favoriteIds.length,
+        onChangeTab: (idx) => setState(() => _tabIndex = idx),
+        onToggleLanguage: _toggleLanguage,
+        onSignedInChanged: (val) => setState(() => _isSignedIn = val),
+        onToggleFavorite: (book, messenger) {
+          final added = !_favoriteIds.contains(book.id);
+          setState(() {
+            if (added) {
+              _favoriteIds.add(book.id);
+            } else {
+              _favoriteIds.remove(book.id);
+            }
+          });
+          messenger.hideCurrentSnackBar();
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                added ? strings.bookmarkAdded : strings.bookmarkRemoved,
+              ),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        },
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class _BarginShell extends StatelessWidget {
+  final BarginStrings strings;
+  final int tabIndex;
+  final bool isSignedIn;
+  final Set<String> favoriteIds;
+  final int favoritesBadgeCount;
+  final ValueChanged<int> onChangeTab;
+  final VoidCallback onToggleLanguage;
+  final ValueChanged<bool> onSignedInChanged;
+  final void Function(BookItem book, ScaffoldMessengerState messenger)
+      onToggleFavorite;
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
+  const _BarginShell({
+    required this.strings,
+    required this.tabIndex,
+    required this.isSignedIn,
+    required this.favoriteIds,
+    required this.favoritesBadgeCount,
+    required this.onChangeTab,
+    required this.onToggleLanguage,
+    required this.onSignedInChanged,
+    required this.onToggleFavorite,
+  });
 
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
+  List<BookItem> get _allBooks => [
+        BarginSampleData.spotlightBook,
+        ...BarginSampleData.popularBooks,
+      ];
 
-  final String title;
+  void _openBookDetail(BuildContext context, BookItem book) {
+    final messenger = ScaffoldMessenger.of(context);
+    showBookDetailSheet(
+      context,
+      book: book,
+      strings: strings,
+      isFavorite: favoriteIds.contains(book.id),
+      onToggleFavorite: () => onToggleFavorite(book, messenger),
+      onDownload: () => _handleDownload(context, book),
+    );
+  }
 
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  void _handleDownload(BuildContext context, BookItem book) {
+    final isFa = strings.isFa;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isFa
+                ? 'دانلود «${book.title.get(true)}» آغاز شد'
+                : 'Downloading "${book.title.get(false)}" to offline shelf',
+          ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final messenger = ScaffoldMessenger.of(context);
+
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+      backgroundColor: BarginColors.bgPrimary,
+      body: Column(
+        children: [
+          BarginAppBar(
+            strings: strings,
+            favoritesCount: favoritesBadgeCount,
+            isSignedIn: isSignedIn,
+            onToggleLanguage: onToggleLanguage,
+            onOpenSearch: () {
+              showQuickSearchSheet(
+                context,
+                strings: strings,
+                allBooks: _allBooks,
+                onSelectBook: (book) => _openBookDetail(context, book),
+              );
+            },
+            onOpenFavorites: () => onChangeTab(2),
+            onTapSignIn: () {
+              if (isSignedIn) {
+                onSignedInChanged(false);
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      strings.pick('Signed out of sanctuary', 'از حساب خارج شدید'),
+                    ),
+                  ),
+                );
+              } else {
+                showSignInSheet(
+                  context,
+                  strings: strings,
+                  onSuccess: () {
+                    onSignedInChanged(true);
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          strings.pick(
+                            'Welcome back, Clara!',
+                            'خوش آمدید کلارا!',
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }
+            },
+          ),
+          Expanded(
+            child: IndexedStack(
+              index: tabIndex,
+              children: [
+                BarginHomePage(
+                  strings: strings,
+                  favoriteIds: favoriteIds,
+                  onNavigateExplore: () => onChangeTab(1),
+                  onNavigateFavorites: () => onChangeTab(2),
+                  onNavigateAuthors: () => onChangeTab(3),
+                  onOpenBookDetail: (book) => _openBookDetail(context, book),
+                  onDownloadBook: (book) => _handleDownload(context, book),
+                  onToggleFavorite: (book) =>
+                      onToggleFavorite(book, messenger),
+                  onSelectDiscipline: (discipline) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(discipline.name.get(strings.isFa)),
+                      ),
+                    );
+                    onChangeTab(1);
+                  },
+                  onSelectAuthor: (author) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(author.name.get(strings.isFa)),
+                      ),
+                    );
+                    onChangeTab(3);
+                  },
+                ),
+                _SecondaryTabView(
+                  icon: Icons.explore_outlined,
+                  title: strings.navExplore,
+                  subtitle: strings.popularSubtitle,
+                  onReturnHome: () => onChangeTab(0),
+                  returnLabel: strings.navHome,
+                ),
+                _SecondaryTabView(
+                  icon: Icons.favorite_outline_rounded,
+                  title: strings.navFavorites,
+                  subtitle: strings.pick(
+                    '$favoritesBadgeCount bookmarked editions in your sanctuary',
+                    '$favoritesBadgeCount اثر نشان‌شده در خلوتگاه شما',
+                  ),
+                  onReturnHome: () => onChangeTab(0),
+                  returnLabel: strings.navHome,
+                ),
+                _SecondaryTabView(
+                  icon: Icons.people_outline_rounded,
+                  title: strings.navAuthors,
+                  subtitle: strings.curatorsSubtitle,
+                  onReturnHome: () => onChangeTab(0),
+                  returnLabel: strings.navHome,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      bottomNavigationBar: BarginBottomNav(
+        currentIndex: tabIndex,
+        strings: strings,
+        onTap: onChangeTab,
+      ),
+    );
+  }
+}
+
+class _SecondaryTabView extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onReturnHome;
+  final String returnLabel;
+
+  const _SecondaryTabView({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onReturnHome,
+    required this.returnLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: BarginColors.borderColor),
+            boxShadow: BarginTheme.softShadow,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: BarginColors.bgSecondary,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, size: 28, color: BarginColors.primary),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'Georgia',
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: BarginColors.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: BarginColors.textSecondary,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(
+                onPressed: onReturnHome,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: BarginColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(returnLabel),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

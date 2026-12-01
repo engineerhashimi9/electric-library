@@ -55,14 +55,18 @@ class BarginBrandLogo extends StatelessWidget {
           ),
         ),
         if (label != null) ...[
-          const SizedBox(width: 9),
-          Text(
-            label!,
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: BarginColors.primary,
-              letterSpacing: -0.4,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              label!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 17.5,
+                fontWeight: FontWeight.w800,
+                color: BarginColors.primary,
+                letterSpacing: -0.4,
+              ),
             ),
           ),
         ],

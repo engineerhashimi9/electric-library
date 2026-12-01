@@ -1,30 +1,91 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:bargin_flutter/main.dart';
+import 'package:bargin_flutter/widgets/home/spotlight_book_card.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Bargin Home page renders all PDF sections and interactions', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const BarginApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Header & Greeting
+    expect(find.text('Bargin'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('16'), findsOneWidget);
+    expect(find.text('14'), findsOneWidget);
+    expect(
+      find.text('A Sanctuary for Discerning Readers & Scholarly Minds'),
+      findsOneWidget,
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Curator's Spotlight
+    expect(find.text("CURATOR'S SPOTLIGHT"), findsOneWidget);
+    expect(find.text('The Shadow of the Wind'), findsWidgets);
+
+    // Popular Editions
+    expect(find.text('Popular Editions This Season'), findsOneWidget);
+
+    // Scroll down to verify lower sections
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Browse by Scholarly Discipline'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Browse by Scholarly Discipline'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Master Authors & Curators'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Master Authors & Curators'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('ENDOWED SCHOLAR ADVANTAGE'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('ENDOWED SCHOLAR ADVANTAGE'), findsOneWidget);
+    expect(find.text('Synchronized Marginalia'), findsOneWidget);
+
+    // Scroll back up to SpotlightBookCard and test language toggle (English -> Dari)
+    await tester.ensureVisible(find.byType(SpotlightBookCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دری'));
+    await tester.pumpAndSettle();
+    expect(find.text('برگین'), findsOneWidget);
+
+    // Switch back to English and toggle spotlight bookmark (16 -> 17)
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bargin'), findsOneWidget);
+
+    final bookmarkButton = find.descendant(
+      of: find.byType(SpotlightBookCard),
+      matching: find.byIcon(Icons.bookmark_outline_rounded),
+    );
+    await tester.ensureVisible(bookmarkButton);
+    await tester.pumpAndSettle();
+    await tester.tap(bookmarkButton);
+    await tester.pumpAndSettle();
+    expect(find.text('17'), findsOneWidget);
+
+    // Open spotlight detail sheet
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SpotlightBookCard),
+        matching: find.text('Detail'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text("CURATOR'S NOTE"), findsOneWidget);
   });
 }
