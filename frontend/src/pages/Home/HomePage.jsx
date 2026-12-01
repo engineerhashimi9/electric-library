@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import MobileGreeting from "./MobileGreeting";
-import HeroBanner from "./HeroBanner";
+import HeroBanner from "./Herobanner";
 import MobileSpotlightCard from "./MobileSpotlightCard";
 import PopularBooks from "./PopularBooks";
 import BrowseThemes from "./BrowseThemes";
-import MasterCurators from "./MasterCurators";
+import MasterCurators from "./Mastercurators";
 import BenefitsBanner from "./BenefitBanner";
 import { user, spotlightBook, popularBooks, themes, authors } from "./homeData";
 import { useTranslation } from "react-i18next";

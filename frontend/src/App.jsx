@@ -14,7 +14,7 @@ const HomePage = lazy(() => import("./pages/Home/HomePage.jsx"));
 const ExploreLibrary = lazy(() => import("./pages/Explore/ExploreLibrary.jsx"));
 const Favorites = lazy(() => import("./pages/Favorites/Favorites.jsx"));
 const Authors = lazy(() => import("./pages/Authors/Authors.jsx"));
-const BookDetail = lazy(() => import("./pages/BookDetail/BookDetail.jsx"));
+const BookDetail = lazy(() => import("./pages/bookDetail/BookDetail.jsx"));
 
 const SignInForm = lazy(() =>
   import("./features/auth/SignInForm").then((m) => ({ default: m.SignInForm }))
