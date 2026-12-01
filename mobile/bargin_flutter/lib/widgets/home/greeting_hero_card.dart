@@ -116,8 +116,8 @@ class GreetingHeroCard extends StatelessWidget {
                 // Editorial Serif Title
                 Text(
                   strings.heroTitle,
-                  style: const TextStyle(
-                    fontFamily: 'Georgia',
+                  style: BarginTheme.editorialStyle(
+                    strings.isFa,
                     fontSize: 22.5,
                     fontWeight: FontWeight.w800,
                     color: BarginColors.primary,

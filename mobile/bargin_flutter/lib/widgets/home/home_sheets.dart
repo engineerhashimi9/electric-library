@@ -86,8 +86,8 @@ Future<void> showBookDetailSheet(
                             const SizedBox(height: 8),
                             Text(
                               book.title.get(isFa),
-                              style: const TextStyle(
-                                fontFamily: 'Georgia',
+                              style: BarginTheme.editorialStyle(
+                                isFa,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
                                 color: BarginColors.textPrimary,
@@ -417,8 +417,8 @@ Future<void> showSignInSheet(
                 const SizedBox(height: 18),
                 Text(
                   strings.welcomeBack,
-                  style: const TextStyle(
-                    fontFamily: 'Georgia',
+                  style: BarginTheme.editorialStyle(
+                    strings.isFa,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: BarginColors.primary,

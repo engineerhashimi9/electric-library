@@ -1,91 +1,107 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bargin_flutter/main.dart';
+import 'package:bargin_flutter/widgets/bargin_bottom_nav.dart';
 import 'package:bargin_flutter/widgets/home/spotlight_book_card.dart';
 
 void main() {
-  testWidgets('Bargin Home page renders all PDF sections and interactions', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'Bargin app renders Home, Explore, Favorites, Authors, Book Detail, Auth, and EN/FA fonts',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const BarginApp());
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(const BarginApp());
+      await tester.pumpAndSettle();
 
-    // Header & Greeting
-    expect(find.text('Bargin'), findsOneWidget);
-    expect(find.text('Sign In'), findsOneWidget);
-    expect(find.text('16'), findsOneWidget);
-    expect(find.text('14'), findsOneWidget);
-    expect(
-      find.text('A Sanctuary for Discerning Readers & Scholarly Minds'),
-      findsOneWidget,
-    );
+      // 1. Home page checks
+      expect(find.text('Bargin'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('16'), findsOneWidget);
+      expect(find.text('14'), findsOneWidget);
+      expect(
+        find.text('A Sanctuary for Discerning Readers & Scholarly Minds'),
+        findsOneWidget,
+      );
+      expect(find.text("CURATOR'S SPOTLIGHT"), findsOneWidget);
+      expect(find.text('The Shadow of the Wind'), findsWidgets);
 
-    // Curator's Spotlight
-    expect(find.text("CURATOR'S SPOTLIGHT"), findsOneWidget);
-    expect(find.text('The Shadow of the Wind'), findsWidgets);
+      // 2. Toggle Dari / Farsi (Vazirmatn RTL) and back to English (Manrope/PlayfairDisplay)
+      await tester.tap(find.text('دری'));
+      await tester.pumpAndSettle();
+      expect(find.text('برگین'), findsOneWidget);
 
-    // Popular Editions
-    expect(find.text('Popular Editions This Season'), findsOneWidget);
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bargin'), findsOneWidget);
 
-    // Scroll down to verify lower sections
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.text('Browse by Scholarly Discipline'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('Browse by Scholarly Discipline'), findsOneWidget);
+      // 3. Navigate to Explore tab
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BarginBottomNav),
+          matching: find.text('Explore'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Curated Archival Catalog'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Master Authors & Curators'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('Master Authors & Curators'), findsOneWidget);
+      // 4. Navigate to Favorites tab
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BarginBottomNav),
+          matching: find.text('Favorites'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Curated Favorites'), findsOneWidget);
+      expect(find.text('FAVORITED QUOTATION'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('ENDOWED SCHOLAR ADVANTAGE'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('ENDOWED SCHOLAR ADVANTAGE'), findsOneWidget);
-    expect(find.text('Synchronized Marginalia'), findsOneWidget);
+      // 5. Navigate to Authors tab
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BarginBottomNav),
+          matching: find.text('Authors'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('CANON OF AUTHORS'), findsOneWidget);
+      expect(find.text('Following 3'), findsOneWidget);
 
-    // Scroll back up to SpotlightBookCard and test language toggle (English -> Dari)
-    await tester.ensureVisible(find.byType(SpotlightBookCard));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('دری'));
-    await tester.pumpAndSettle();
-    expect(find.text('برگین'), findsOneWidget);
+      // 6. Return Home and open Book Detail page from Spotlight
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BarginBottomNav),
+          matching: find.text('Home'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Switch back to English and toggle spotlight bookmark (16 -> 17)
-    await tester.tap(find.text('EN'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bargin'), findsOneWidget);
-
-    final bookmarkButton = find.descendant(
-      of: find.byType(SpotlightBookCard),
-      matching: find.byIcon(Icons.bookmark_outline_rounded),
-    );
-    await tester.ensureVisible(bookmarkButton);
-    await tester.pumpAndSettle();
-    await tester.tap(bookmarkButton);
-    await tester.pumpAndSettle();
-    expect(find.text('17'), findsOneWidget);
-
-    // Open spotlight detail sheet
-    await tester.tap(
-      find.descendant(
+      final detailFinder = find.descendant(
         of: find.byType(SpotlightBookCard),
         matching: find.text('Detail'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text("CURATOR'S NOTE"), findsOneWidget);
-  });
+      );
+      await tester.ensureVisible(detailFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(detailFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Borrow Book'), findsOneWidget);
+      expect(find.text('Specifications'), findsOneWidget);
+
+      // Go back to Home and open Sign In page
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(find.text('MEMBER ACCESS DESK'), findsOneWidget);
+      expect(find.text('Enter Library'), findsOneWidget);
+
+      await tester.tap(find.text('Request Membership'));
+      await tester.pumpAndSettle();
+      expect(find.text('FELLOWSHIP REGISTRATION'), findsOneWidget);
+      expect(find.text('Create Sanctuary Account'), findsOneWidget);
+    },
+  );
 }

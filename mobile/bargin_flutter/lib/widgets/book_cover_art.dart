@@ -97,8 +97,8 @@ class BookCoverArt extends StatelessWidget {
                 book.title.get(isFa),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Georgia',
+                style: BarginTheme.editorialStyle(
+                  isFa,
                   fontSize: compactFallback ? 10.5 : 13,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

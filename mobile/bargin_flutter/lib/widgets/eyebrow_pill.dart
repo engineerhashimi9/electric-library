@@ -41,13 +41,18 @@ class EyebrowPill extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 7),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.9,
-              color: darkVariant ? BarginColors.mintGlow : BarginColors.primary,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.7,
+                color:
+                    darkVariant ? BarginColors.mintGlow : BarginColors.primary,
+              ),
             ),
           ),
         ],

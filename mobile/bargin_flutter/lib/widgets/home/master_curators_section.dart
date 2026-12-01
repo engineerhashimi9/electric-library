@@ -135,18 +135,27 @@ class _CuratorCard extends StatelessWidget {
                   ),
                 ),
                 child: ClipOval(
-                  child: Image.asset(
-                    author.assetImage,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      color: BarginColors.bgSecondary,
-                      child: const Icon(
-                        Icons.person_outline_rounded,
-                        size: 32,
-                        color: BarginColors.primary,
-                      ),
-                    ),
-                  ),
+                  child: author.assetImage != null
+                      ? Image.asset(
+                          author.assetImage!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: BarginColors.bgSecondary,
+                            child: const Icon(
+                              Icons.person_outline_rounded,
+                              size: 32,
+                              color: BarginColors.primary,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          color: BarginColors.bgSecondary,
+                          child: const Icon(
+                            Icons.person_outline_rounded,
+                            size: 32,
+                            color: BarginColors.primary,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 10),

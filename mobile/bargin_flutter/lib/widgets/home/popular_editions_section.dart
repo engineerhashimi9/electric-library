@@ -243,8 +243,8 @@ class _BookEditionCard extends StatelessWidget {
                         book.title.get(isFa),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'Georgia',
+                        style: BarginTheme.editorialStyle(
+                          isFa,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: BarginColors.textPrimary,

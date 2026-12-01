@@ -45,10 +45,39 @@ class BarginColors {
 class BarginTheme {
   BarginTheme._();
 
+  static const String sansEn = 'Manrope';
+  static const String serifEn = 'PlayfairDisplay';
+  static const String fontFa = 'Vazirmatn';
+
+  static String uiFont(bool isFa) => isFa ? fontFa : sansEn;
+  static String editorialFont(bool isFa) => isFa ? fontFa : serifEn;
+
+  static TextStyle editorialStyle(
+    bool isFa, {
+    double fontSize = 20,
+    FontWeight fontWeight = FontWeight.w800,
+    Color color = BarginColors.primary,
+    double? height,
+    double? letterSpacing,
+    FontStyle fontStyle = FontStyle.normal,
+  }) {
+    return TextStyle(
+      fontFamily: editorialFont(isFa),
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      letterSpacing: isFa ? 0 : letterSpacing,
+      fontStyle: isFa ? FontStyle.normal : fontStyle,
+    );
+  }
+
   static ThemeData light({bool isRtl = false}) {
+    final activeFont = uiFont(isRtl);
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: activeFont,
       scaffoldBackgroundColor: BarginColors.bgPrimary,
       colorScheme: ColorScheme.fromSeed(
         seedColor: BarginColors.primary,
@@ -61,6 +90,11 @@ class BarginTheme {
     );
 
     return base.copyWith(
+      textTheme: base.textTheme.apply(
+        fontFamily: activeFont,
+        bodyColor: BarginColors.textPrimary,
+        displayColor: BarginColors.primary,
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
@@ -69,7 +103,8 @@ class BarginTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: BarginColors.bgDarkSurface,
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
+          fontFamily: activeFont,
           color: Colors.white,
           fontWeight: FontWeight.w600,
           fontSize: 13,

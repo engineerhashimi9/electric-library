@@ -6,7 +6,7 @@ import '../bargin_brand_logo.dart';
 class BarginAppBar extends StatelessWidget {
   final BarginStrings strings;
   final int favoritesCount;
-  final bool isSignedIn;
+  final String? signedInName;
   final VoidCallback onToggleLanguage;
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenFavorites;
@@ -16,7 +16,7 @@ class BarginAppBar extends StatelessWidget {
     super.key,
     required this.strings,
     required this.favoritesCount,
-    required this.isSignedIn,
+    this.signedInName,
     required this.onToggleLanguage,
     required this.onOpenSearch,
     required this.onOpenFavorites,
@@ -135,7 +135,7 @@ class BarginAppBar extends StatelessWidget {
               const SizedBox(width: 6),
               // Sign In button / Patron chip
               Material(
-                color: isSignedIn
+                color: signedInName != null
                     ? BarginColors.bgSecondary
                     : BarginColors.primary,
                 borderRadius: BorderRadius.circular(10),
@@ -147,18 +147,22 @@ class BarginAppBar extends StatelessWidget {
                       horizontal: 10,
                       vertical: 7,
                     ),
-                    decoration: isSignedIn
+                    decoration: signedInName != null
                         ? BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: BarginColors.borderColor),
                           )
                         : null,
                     child: Text(
-                      isSignedIn ? 'Clara' : strings.signIn,
+                      signedInName != null
+                          ? signedInName!.split(' ').first
+                          : strings.signIn,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: isSignedIn ? BarginColors.primary : Colors.white,
+                        color: signedInName != null
+                            ? BarginColors.primary
+                            : Colors.white,
                       ),
                     ),
                   ),

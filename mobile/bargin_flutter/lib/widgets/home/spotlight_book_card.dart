@@ -190,8 +190,8 @@ class SpotlightBookCard extends StatelessWidget {
                                 book.title.get(isFa),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Georgia',
+                                style: BarginTheme.editorialStyle(
+                                  isFa,
                                   fontSize: 17.5,
                                   fontWeight: FontWeight.w800,
                                   color: Colors.white,

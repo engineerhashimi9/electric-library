@@ -79,7 +79,7 @@ class BarginHomePage extends StatelessWidget {
           const SizedBox(height: 28),
           MasterCuratorsSection(
             strings: strings,
-            curators: BarginSampleData.curators,
+            curators: BarginSampleData.homeCurators,
             onViewAll: onNavigateAuthors,
             onTapAuthor: onSelectAuthor,
           ),

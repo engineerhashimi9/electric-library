@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'l10n/bargin_strings.dart';
 import 'models/library_models.dart';
+import 'pages/auth_pages.dart';
+import 'pages/authors_page.dart';
+import 'pages/book_detail_page.dart';
+import 'pages/explore_page.dart';
+import 'pages/favorites_page.dart';
 import 'pages/home_page.dart';
 import 'theme/bargin_theme.dart';
 import 'widgets/bargin_bottom_nav.dart';
-import 'widgets/home/home_sheets.dart';
 import 'widgets/home/bargin_app_bar.dart';
+import 'widgets/home/home_sheets.dart';
 
 void main() {
   runApp(const BarginApp());
@@ -21,14 +26,86 @@ class BarginApp extends StatefulWidget {
 class _BarginAppState extends State<BarginApp> {
   bool _isFa = false;
   int _tabIndex = 0;
-  bool _isSignedIn = false;
+  String? _signedInName;
+  String _exploreGenre = 'All Genres';
 
-  // Base shelf count + currently toggled featured items = 16 initially (matches PDF badge).
-  static const int _archivedShelfCount = 15;
-  final Set<String> _favoriteIds = {'meditations'};
+  // Archived shelf base + 5 active catalog items = 16 initially (matches PDF badge).
+  static const int _archivedShelfCount = 11;
+  final Set<String> _favoriteIds = {
+    'meditations',
+    'secret-history',
+    'normal-people',
+    'invisible-cities',
+    'the-bell-jar',
+  };
+
+  final Set<String> _followedAuthorIds = {
+    'virginia-woolf',
+    'jalal-ad-din-rumi',
+    'gabriel-garcia-marquez',
+  };
 
   void _toggleLanguage() {
     setState(() => _isFa = !_isFa);
+  }
+
+  void _toggleFavorite(BookItem book, ScaffoldMessengerState messenger) {
+    final strings = BarginStrings(isFa: _isFa);
+    final added = !_favoriteIds.contains(book.id);
+    setState(() {
+      if (added) {
+        _favoriteIds.add(book.id);
+      } else {
+        _favoriteIds.remove(book.id);
+      }
+    });
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          added ? strings.bookmarkAdded : strings.bookmarkRemoved,
+        ),
+        action: !added
+            ? SnackBarAction(
+                label: strings.undo,
+                textColor: BarginColors.mintGlow,
+                onPressed: () {
+                  setState(() => _favoriteIds.add(book.id));
+                },
+              )
+            : null,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _toggleFollowAuthor(CuratorAuthor author, ScaffoldMessengerState messenger) {
+    final strings = BarginStrings(isFa: _isFa);
+    final nowFollowing = !_followedAuthorIds.contains(author.id);
+    setState(() {
+      if (nowFollowing) {
+        _followedAuthorIds.add(author.id);
+      } else {
+        _followedAuthorIds.remove(author.id);
+      }
+    });
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          nowFollowing
+              ? strings.pick(
+                  'Following ${author.name.en}',
+                  '${author.name.fa} دنبال شد',
+                )
+              : strings.pick(
+                  'Unfollowed ${author.name.en}',
+                  'لغو دنبال کردن ${author.name.fa}',
+                ),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   @override
@@ -48,31 +125,22 @@ class _BarginAppState extends State<BarginApp> {
       home: _BarginShell(
         strings: strings,
         tabIndex: _tabIndex,
-        isSignedIn: _isSignedIn,
+        exploreGenre: _exploreGenre,
+        signedInName: _signedInName,
         favoriteIds: _favoriteIds,
+        followedAuthorIds: _followedAuthorIds,
         favoritesBadgeCount: _archivedShelfCount + _favoriteIds.length,
         onChangeTab: (idx) => setState(() => _tabIndex = idx),
-        onToggleLanguage: _toggleLanguage,
-        onSignedInChanged: (val) => setState(() => _isSignedIn = val),
-        onToggleFavorite: (book, messenger) {
-          final added = !_favoriteIds.contains(book.id);
+        onSelectDiscipline: (genre) {
           setState(() {
-            if (added) {
-              _favoriteIds.add(book.id);
-            } else {
-              _favoriteIds.remove(book.id);
-            }
+            _exploreGenre = genre;
+            _tabIndex = 1;
           });
-          messenger.hideCurrentSnackBar();
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                added ? strings.bookmarkAdded : strings.bookmarkRemoved,
-              ),
-              duration: const Duration(seconds: 2),
-            ),
-          );
         },
+        onToggleLanguage: _toggleLanguage,
+        onSignedInChanged: (val) => setState(() => _signedInName = val),
+        onToggleFavorite: _toggleFavorite,
+        onToggleFollowAuthor: _toggleFollowAuthor,
       ),
     );
   }
@@ -81,41 +149,48 @@ class _BarginAppState extends State<BarginApp> {
 class _BarginShell extends StatelessWidget {
   final BarginStrings strings;
   final int tabIndex;
-  final bool isSignedIn;
+  final String exploreGenre;
+  final String? signedInName;
   final Set<String> favoriteIds;
+  final Set<String> followedAuthorIds;
   final int favoritesBadgeCount;
   final ValueChanged<int> onChangeTab;
+  final ValueChanged<String> onSelectDiscipline;
   final VoidCallback onToggleLanguage;
-  final ValueChanged<bool> onSignedInChanged;
+  final ValueChanged<String?> onSignedInChanged;
   final void Function(BookItem book, ScaffoldMessengerState messenger)
       onToggleFavorite;
+  final void Function(CuratorAuthor author, ScaffoldMessengerState messenger)
+      onToggleFollowAuthor;
 
   const _BarginShell({
     required this.strings,
     required this.tabIndex,
-    required this.isSignedIn,
+    required this.exploreGenre,
+    required this.signedInName,
     required this.favoriteIds,
+    required this.followedAuthorIds,
     required this.favoritesBadgeCount,
     required this.onChangeTab,
+    required this.onSelectDiscipline,
     required this.onToggleLanguage,
     required this.onSignedInChanged,
     required this.onToggleFavorite,
+    required this.onToggleFollowAuthor,
   });
-
-  List<BookItem> get _allBooks => [
-        BarginSampleData.spotlightBook,
-        ...BarginSampleData.popularBooks,
-      ];
 
   void _openBookDetail(BuildContext context, BookItem book) {
     final messenger = ScaffoldMessenger.of(context);
-    showBookDetailSheet(
-      context,
-      book: book,
-      strings: strings,
-      isFavorite: favoriteIds.contains(book.id),
-      onToggleFavorite: () => onToggleFavorite(book, messenger),
-      onDownload: () => _handleDownload(context, book),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BookDetailPage(
+          book: book,
+          strings: strings,
+          isFavorite: (id) => favoriteIds.contains(id),
+          onToggleFavorite: (b) => onToggleFavorite(b, messenger),
+          onDownloadBook: (b) => _handleDownload(context, b),
+        ),
+      ),
     );
   }
 
@@ -145,44 +220,51 @@ class _BarginShell extends StatelessWidget {
           BarginAppBar(
             strings: strings,
             favoritesCount: favoritesBadgeCount,
-            isSignedIn: isSignedIn,
+            signedInName: signedInName,
             onToggleLanguage: onToggleLanguage,
             onOpenSearch: () {
               showQuickSearchSheet(
                 context,
                 strings: strings,
-                allBooks: _allBooks,
+                allBooks: BarginSampleData.allCatalogBooks,
                 onSelectBook: (book) => _openBookDetail(context, book),
               );
             },
             onOpenFavorites: () => onChangeTab(2),
             onTapSignIn: () {
-              if (isSignedIn) {
-                onSignedInChanged(false);
+              if (signedInName != null) {
+                onSignedInChanged(null);
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      strings.pick('Signed out of sanctuary', 'از حساب خارج شدید'),
+                      strings.pick(
+                        'Signed out of sanctuary',
+                        'از حساب خارج شدید',
+                      ),
                     ),
                   ),
                 );
               } else {
-                showSignInSheet(
-                  context,
-                  strings: strings,
-                  onSuccess: () {
-                    onSignedInChanged(true);
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          strings.pick(
-                            'Welcome back, Clara!',
-                            'خوش آمدید کلارا!',
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SignInPage(
+                      strings: strings,
+                      onToggleLanguage: onToggleLanguage,
+                      onSignInSuccess: (name) {
+                        onSignedInChanged(name);
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              strings.pick(
+                                'Welcome back, $name!',
+                                'خوش آمدید $name!',
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
+                        );
+                      },
+                    ),
+                  ),
                 );
               }
             },
@@ -201,46 +283,33 @@ class _BarginShell extends StatelessWidget {
                   onDownloadBook: (book) => _handleDownload(context, book),
                   onToggleFavorite: (book) =>
                       onToggleFavorite(book, messenger),
-                  onSelectDiscipline: (discipline) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(discipline.name.get(strings.isFa)),
-                      ),
-                    );
-                    onChangeTab(1);
-                  },
-                  onSelectAuthor: (author) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(author.name.get(strings.isFa)),
-                      ),
-                    );
-                    onChangeTab(3);
-                  },
+                  onSelectDiscipline: (discipline) =>
+                      onSelectDiscipline(discipline.filterGenre),
+                  onSelectAuthor: (_) => onChangeTab(3),
                 ),
-                _SecondaryTabView(
-                  icon: Icons.explore_outlined,
-                  title: strings.navExplore,
-                  subtitle: strings.popularSubtitle,
-                  onReturnHome: () => onChangeTab(0),
-                  returnLabel: strings.navHome,
+                ExploreLibraryPage(
+                  strings: strings,
+                  favoriteIds: favoriteIds,
+                  initialGenre: exploreGenre,
+                  onOpenBookDetail: (book) => _openBookDetail(context, book),
+                  onToggleFavorite: (book) =>
+                      onToggleFavorite(book, messenger),
+                  onDownloadBook: (book) => _handleDownload(context, book),
                 ),
-                _SecondaryTabView(
-                  icon: Icons.favorite_outline_rounded,
-                  title: strings.navFavorites,
-                  subtitle: strings.pick(
-                    '$favoritesBadgeCount bookmarked editions in your sanctuary',
-                    '$favoritesBadgeCount اثر نشان‌شده در خلوتگاه شما',
-                  ),
-                  onReturnHome: () => onChangeTab(0),
-                  returnLabel: strings.navHome,
+                FavoritesPage(
+                  strings: strings,
+                  favoriteIds: favoriteIds,
+                  onOpenBookDetail: (book) => _openBookDetail(context, book),
+                  onToggleFavorite: (book) =>
+                      onToggleFavorite(book, messenger),
+                  onDownloadBook: (book) => _handleDownload(context, book),
+                  onExploreBooks: () => onChangeTab(1),
                 ),
-                _SecondaryTabView(
-                  icon: Icons.people_outline_rounded,
-                  title: strings.navAuthors,
-                  subtitle: strings.curatorsSubtitle,
-                  onReturnHome: () => onChangeTab(0),
-                  returnLabel: strings.navHome,
+                AuthorsDirectoryPage(
+                  strings: strings,
+                  followedAuthorIds: followedAuthorIds,
+                  onToggleFollow: (author) =>
+                      onToggleFollowAuthor(author, messenger),
                 ),
               ],
             ),
@@ -251,86 +320,6 @@ class _BarginShell extends StatelessWidget {
         currentIndex: tabIndex,
         strings: strings,
         onTap: onChangeTab,
-      ),
-    );
-  }
-}
-
-class _SecondaryTabView extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onReturnHome;
-  final String returnLabel;
-
-  const _SecondaryTabView({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onReturnHome,
-    required this.returnLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: BarginColors.borderColor),
-            boxShadow: BarginTheme.softShadow,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: BarginColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(icon, size: 28, color: BarginColors.primary),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Georgia',
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: BarginColors.primary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: BarginColors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 18),
-              ElevatedButton(
-                onPressed: onReturnHome,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BarginColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(returnLabel),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
