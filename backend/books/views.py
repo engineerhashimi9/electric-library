@@ -27,7 +27,6 @@ class BookViewset(viewsets.ModelViewSet):
         "title": ["exact", "in"],
         "category": ["exact", "in"],
         "author": ["exact", "in"],
-        "price": ["exact", "lt", "gt"],
         "publication_date": ["exact", "lt", "gt"],
         "edition": ["exact", "lt", "gt"],
         "score": ["exact", "lt", "gt"],
@@ -35,7 +34,7 @@ class BookViewset(viewsets.ModelViewSet):
         "pages": ["exact", "lt", "gt"],
     }
     search_fields = ["title", "description"]
-    ordering_fields = ["id", "title", "price", "publication_date"]
+    ordering_fields = ["id", "title", "publication_date"]
 
     @action(detail=False, methods=['get'])
     def get_best_20_books(self, request):
@@ -157,7 +156,6 @@ class BookViewsetFa(viewsets.ModelViewSet):
         "title": ["exact", "in"],
         "category": ["exact", "in"],
         "author": ["exact", "in"],
-        "price": ["exact", "lt", "gt"],
         "publication_date": ["exact", "lt", "gt"],
         "edition": ["exact", "lt", "gt"],
         "score": ["exact", "lt", "gt"],
@@ -165,7 +163,7 @@ class BookViewsetFa(viewsets.ModelViewSet):
         "pages": ["exact", "lt", "gt"],
     }
     search_fields = ["title", "description"]
-    ordering_fields = ["id", "title", "price", "publication_date"]
+    ordering_fields = ["id", "title", "publication_date"]
 
     @action(detail=False, methods=['get'])
     def get_best_20_books(self, request):

@@ -40,7 +40,7 @@ export default function BookDetail() {
   const { currentLanguage } = useContext(GlobalContext);
   const baseBook = getBookById(id);
   const [apiBook, setApiBook] = useState(null);
-
+  const langPrefix = lang === "fa" ? "fa" : "en";
   const [activeTab, setActiveTab] = useState("overview"); // "overview" | "specs" | "reviews"
   const [isBorrowed, setIsBorrowed] = useState(false);
   const [isExcerptOpen, setIsExcerptOpen] = useState(false);
@@ -52,7 +52,7 @@ export default function BookDetail() {
 
   useEffect(() => {
     axios
-      .get(`http://127.0.0.1:8000/api/v1/${currentLanguage}/books/`)
+      .get(`http://127.0.0.1:8000/api/v1/${langPrefix}/books/`)
       .then((response) => {
         if (Array.isArray(response.data)) {
           const filtered = response.data
@@ -64,14 +64,14 @@ export default function BookDetail() {
       .catch(() => {
         setApiRelatedBooks([]);
       });
-  }, [id, currentLanguage]);
+  }, [id, langPrefix]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setImageError(false);
     if (id) {
       axios
-        .get(`http://127.0.0.1:8000/api/v1/${currentLanguage}/books/${id}/`)
+        .get(`http://127.0.0.1:8000/api/v1/${langPrefix}/books/${id}/`)
         .then((response) => {
           if (response.data && response.data.id) {
             setApiBook(response.data);
@@ -81,7 +81,7 @@ export default function BookDetail() {
           setApiBook(null);
         });
     }
-  }, [currentLanguage, id]);
+  }, [langPrefix, id]);
 
   const book = apiBook
     ? {
@@ -687,13 +687,16 @@ export default function BookDetail() {
             </div>
 
             <div className="books-grid">
-              {(apiRelatedBooks.length > 0 ? apiRelatedBooks : relatedBooks).map((relBook) => {
+              {(apiRelatedBooks.length > 0
+                ? apiRelatedBooks
+                : relatedBooks
+              ).map((relBook) => {
                 const relTitle = getLocalized(relBook.title, lang);
                 const relAuthor =
                   typeof relBook.author === "object" && relBook.author?.name
                     ? `${relBook.author.name} ${relBook.author.last_name || ""}`.trim()
                     : getLocalized(relBook.author, lang);
-                    
+
                 return (
                   <article key={relBook.id} className="book-card-container">
                     <div className="book-cover-wrapper">

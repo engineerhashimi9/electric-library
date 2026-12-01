@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { getLocalized } from "@/utils/langHelper";
+import { API_URL } from "@/api/auth/login";
 
 export default function ThemeCard({ theme }) {
   const { i18n } = useTranslation();
@@ -13,6 +14,17 @@ export default function ThemeCard({ theme }) {
     : theme.description || "";
   const genreVal = typeof theme.name === "object" ? theme.name.en : theme.name;
 
+  const rawIcon = theme.icon_url || theme.icon;
+  const iconSrc = rawIcon
+    ? rawIcon.startsWith("http")
+      ? rawIcon
+      : rawIcon.startsWith("/categories/")
+        ? `${API_URL}${rawIcon}`
+        : rawIcon.startsWith("/")
+          ? rawIcon
+          : `/${rawIcon}`
+    : "/litrary.png";
+
   return (
     <Link
       to={`/explorebooks?genre=${encodeURIComponent(genreVal)}`}
@@ -21,8 +33,8 @@ export default function ThemeCard({ theme }) {
     >
       <div className="theme-icon-circle">
         <img
-          style={{ width: "24px", height: "24px", objectFit: "contain" }}
-          src={theme.icon || "./litrary.png"}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          src={iconSrc}
           alt=""
           aria-hidden="true"
         />
