@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bargin_flutter/main.dart';
-import 'package:bargin_flutter/widgets/bargin_bottom_nav.dart';
-import 'package:bargin_flutter/widgets/home/spotlight_book_card.dart';
+import 'package:bargin_flutter/shared/widgets/bargin_bottom_nav.dart';
+import 'package:bargin_flutter/features/home/widgets/spotlight_book_card.dart';
 
 void main() {
   testWidgets(
